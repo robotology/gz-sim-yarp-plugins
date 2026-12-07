@@ -1279,8 +1279,7 @@ YARP_DEV_RETURN_VALUE_TYPE_CH40 ControlBoardDriver::stop(int j)
             = m_controlBoardData->actuatedAxes.at(j).commonJointProperties.position;
         m_controlBoardData->actuatedAxes.at(j).commonJointProperties.refPosition = m_controlBoardData->actuatedAxes.at(j).commonJointProperties.position;
         break;
-    case VOCAB_CM_VELOCITY:
-    {
+    case VOCAB_CM_VELOCITY: {
         auto& axis = m_controlBoardData->actuatedAxes.at(j);
         axis.commonJointProperties.refVelocity = 0;
         axis.speedRampHandler->stop();
@@ -1293,8 +1292,7 @@ YARP_DEV_RETURN_VALUE_TYPE_CH40 ControlBoardDriver::stop(int j)
         m_controlBoardData->actuatedAxes.at(j).commonJointProperties.refVelocity = 0;
         break;
 #endif
-    case VOCAB_CM_MIXED:
-    {
+    case VOCAB_CM_MIXED: {
         // stop the velocity part and the trajectory; the joint holds the current position
         auto& axis = m_controlBoardData->actuatedAxes.at(j);
         const double position = axis.commonJointProperties.position;

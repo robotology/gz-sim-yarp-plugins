@@ -157,12 +157,11 @@ void ControlBoardData::resetReferences(ActuatedAxisProperties& axis, int mode)
 
     if ((mode == VOCAB_CM_POSITION || mode == VOCAB_CM_MIXED) && axis.trajectoryGenerator)
     {
-        axis.trajectoryGenerator->initTrajectory(
-            axis.commonJointProperties.position,
-            axis.trajectoryGenerationRefPosition,
-            axis.trajectoryGenerationRefSpeed,
-            axis.trajectoryGenerationRefAcceleration,
-            this->controlUpdatePeriod);
+        axis.trajectoryGenerator->initTrajectory(axis.commonJointProperties.position,
+                                                 axis.trajectoryGenerationRefPosition,
+                                                 axis.trajectoryGenerationRefSpeed,
+                                                 axis.trajectoryGenerationRefAcceleration,
+                                                 this->controlUpdatePeriod);
     }
 }
 

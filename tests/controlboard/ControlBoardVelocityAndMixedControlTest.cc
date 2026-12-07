@@ -80,6 +80,47 @@ std::string readFile(const std::filesystem::path& path)
     return buffer.str();
 }
 
+// Controlboard configuration of the single pendulum
+const std::string kSinglePendulumConfiguration = R"(
+    (yarpDeviceName controlboard_plugin_device)
+    (jointNames (upper_joint))
+    (LIMITS (jntPosMax (200.0)) (jntPosMin (-200.0)))
+    (POSITION_CONTROL (controlUnits metric_units) (controlLaw joint_pid_gazebo_v1)
+        (kp (3000.0)) (kd (2.0)) (ki (0.1)) (maxInt (99999)) (maxOutput (99999))
+        (shift (0.0)) (ko (0.0)) (stictionUp (0.0)) (stictionDwn (0.0)))
+    (VELOCITY_CONTROL (controlUnits metric_units) (controlLaw joint_pid_gazebo_v1)
+        (velocityControlImplementationType VELOCITY_CONTROL_IMPLEMENTATION_TYPE)
+        (kp (1.0)) (kd (0.0)) (ki (20.0)) (maxInt (9999)) (maxOutput (9999))
+        (shift (0.0)) (ko (0.0)) (stictionUp (0.0)) (stictionDwn (0.0)))
+    (TRAJECTORY_GENERATION (trajectory_type TRAJECTORY_TYPE)
+        (refSpeed (20.0)) (refAcceleration (REF_ACCELERATION)))
+)";
+
+// Controlboard configuration of the coupled pendulum: same as
+// conf/gazebo_controlboard_coupling.ini, apart from the velocity gains
+const std::string kCoupledPendulumConfiguration = R"(
+    (disableImplicitNetworkWrapper)
+    (yarpDeviceName controlboard_plugin_device)
+    (jointNames (fixed_base upper_joint lower_joint))
+    (COUPLING (device couplingICubEye)
+        (actuatedAxesNames (fixed_base upper_joint lower_joint))
+        (actuatedAxesPosMin (0.0 -200.0 -200.0)) (actuatedAxesPosMax (0.0 200.0 200.0)))
+    (LIMITS (jntPosMax (0.0 200.0 200.0)) (jntPosMin (0.0 -200.0 -200.0))
+        (jntVelMax (0.0 100.0 100.0)))
+    (POSITION_CONTROL (controlUnits metric_units) (controlLaw joint_pid_gazebo_v1)
+        (kp (0.0 3000.0 3000.0)) (kd (0.0 2.0 2.0)) (ki (0.0 0.1 0.1))
+        (maxInt (0.0 9999 9999)) (maxOutput (0.0 9999 9999)) (shift (0.0 0.0 0.0))
+        (ko (0.0 0.0 0.0)) (stictionUp (0.0 0.0 0.0)) (stictionDwn (0.0 0.0 0.0)))
+    (VELOCITY_CONTROL (controlUnits metric_units) (controlLaw joint_pid_gazebo_v1)
+        (velocityControlImplementationType VELOCITY_CONTROL_IMPLEMENTATION_TYPE)
+        (kp (0.0 1.0 1.0)) (kd (0.0 0.0 0.0)) (ki (0.0 20.0 20.0))
+        (maxInt (0.0 9999 9999)) (maxOutput (0.0 9999 9999)) (shift (0.0 0.0 0.0))
+        (ko (0.0 0.0 0.0)) (stictionUp (0.0 0.0 0.0)) (stictionDwn (0.0 0.0 0.0)))
+    (TRAJECTORY_GENERATION (trajectory_type TRAJECTORY_TYPE)
+        (refSpeed (20.0 20.0 20.0))
+        (refAcceleration (REF_ACCELERATION REF_ACCELERATION REF_ACCELERATION)))
+)";
+
 // Returns the controlboard configuration of the given model, with the given velocity control
 // implementation type and trajectory type.
 // With direct_velocity_pid the VELOCITY_CONTROL gains act on the velocity error, with
@@ -88,49 +129,17 @@ std::string createConfiguration(TestModel model,
                                 const std::string& velocityControlImplementationType,
                                 const std::string& trajectoryType)
 {
-    const std::string pidCommon = " (controlUnits metric_units) (controlLaw joint_pid_gazebo_v1)";
-    const std::string velocityControlType
-        = " (velocityControlImplementationType " + velocityControlImplementationType + ")";
-    const std::string trajectoryGeneration = " (TRAJECTORY_GENERATION (trajectory_type "
-                                             + trajectoryType + ")";
-    const std::string refAcceleration = std::to_string(kRefAcceleration);
-
-    if (model == TestModel::SinglePendulum)
-    {
-        return "(yarpDeviceName controlboard_plugin_device)"
-               " (jointNames (upper_joint))"
-               " (LIMITS (jntPosMax (200.0)) (jntPosMin (-200.0)))"
-               " (POSITION_CONTROL" + pidCommon +
-               " (kp (3000.0)) (kd (2.0)) (ki (0.1)) (maxInt (99999)) (maxOutput (99999))"
-               " (shift (0.0)) (ko (0.0)) (stictionUp (0.0)) (stictionDwn (0.0)))"
-               " (VELOCITY_CONTROL" + pidCommon + velocityControlType +
-               " (kp (1.0)) (kd (0.0)) (ki (20.0)) (maxInt (9999)) (maxOutput (9999))"
-               " (shift (0.0)) (ko (0.0)) (stictionUp (0.0)) (stictionDwn (0.0)))"
-               + trajectoryGeneration +
-               " (refSpeed (20.0)) (refAcceleration (" + refAcceleration + ")))";
-    }
-
-    // Same as conf/gazebo_controlboard_coupling.ini, apart from the velocity gains
-    return "(disableImplicitNetworkWrapper)"
-           " (yarpDeviceName controlboard_plugin_device)"
-           " (jointNames (fixed_base upper_joint lower_joint))"
-           " (COUPLING (device couplingICubEye)"
-           " (actuatedAxesNames (fixed_base upper_joint lower_joint))"
-           " (actuatedAxesPosMin (0.0 -200.0 -200.0)) (actuatedAxesPosMax (0.0 200.0 200.0)))"
-           " (LIMITS (jntPosMax (0.0 200.0 200.0)) (jntPosMin (0.0 -200.0 -200.0))"
-           " (jntVelMax (0.0 100.0 100.0)))"
-           " (POSITION_CONTROL" + pidCommon +
-           " (kp (0.0 3000.0 3000.0)) (kd (0.0 2.0 2.0)) (ki (0.0 0.1 0.1))"
-           " (maxInt (0.0 9999 9999)) (maxOutput (0.0 9999 9999)) (shift (0.0 0.0 0.0))"
-           " (ko (0.0 0.0 0.0)) (stictionUp (0.0 0.0 0.0)) (stictionDwn (0.0 0.0 0.0)))"
-           " (VELOCITY_CONTROL" + pidCommon + velocityControlType +
-           " (kp (0.0 1.0 1.0)) (kd (0.0 0.0 0.0)) (ki (0.0 20.0 20.0))"
-           " (maxInt (0.0 9999 9999)) (maxOutput (0.0 9999 9999)) (shift (0.0 0.0 0.0))"
-           " (ko (0.0 0.0 0.0)) (stictionUp (0.0 0.0 0.0)) (stictionDwn (0.0 0.0 0.0)))"
-           + trajectoryGeneration +
-           " (refSpeed (20.0 20.0 20.0))"
-           " (refAcceleration (" + refAcceleration + " " + refAcceleration + " "
-           + refAcceleration + ")))";
+    std::string configuration = model == TestModel::SinglePendulum ? kSinglePendulumConfiguration
+                                                                   : kCoupledPendulumConfiguration;
+    configuration = std::regex_replace(configuration,
+                                       std::regex("VELOCITY_CONTROL_IMPLEMENTATION_TYPE"),
+                                       velocityControlImplementationType);
+    configuration
+        = std::regex_replace(configuration, std::regex("TRAJECTORY_TYPE"), trajectoryType);
+    configuration = std::regex_replace(configuration,
+                                       std::regex("REF_ACCELERATION"),
+                                       std::to_string(kRefAcceleration));
+    return configuration;
 }
 
 // Returns the world of the given model, with the controlboard configured inline
@@ -142,13 +151,13 @@ gz::sim::ServerConfig createServerConfig(TestModel model,
                                        / getTestModelInfo(model).sdfFile);
     const std::string configuration
         = createConfiguration(model, velocityControlImplementationType, trajectoryType);
+    const std::regex configurationFile("<yarpConfigurationFile>[\\s\\S]*?</yarpConfigurationFile>");
 
     gz::sim::ServerConfig serverConfig;
-    serverConfig.SetSdfString(
-        std::regex_replace(world,
-                           std::regex("<yarpConfigurationFile>[\\s\\S]*?</yarpConfigurationFile>"),
-                           "<yarpConfigurationString>" + configuration
-                               + "</yarpConfigurationString>"));
+    serverConfig.SetSdfString(std::regex_replace(world,
+                                                 configurationFile,
+                                                 "<yarpConfigurationString>" + configuration
+                                                     + "</yarpConfigurationString>"));
     return serverConfig;
 }
 
@@ -170,11 +179,11 @@ class ControlBoardVelocityAndMixedFixture
 {
 protected:
     ControlBoardVelocityAndMixedFixture()
-        : model{getTestModelInfo(std::get<0>(GetParam()))},
-          axis{model.commandedAxis},
-          jointPositions(model.axes, 0.0),
-          jointVelocities(model.axes, 0.0),
-          testFixture{createServerConfig(std::get<0>(GetParam()),
+        : model{getTestModelInfo(std::get<0>(GetParam()))}
+        , axis{model.commandedAxis}
+        , jointPositions(model.axes, 0.0)
+        , jointVelocities(model.axes, 0.0)
+        , testFixture{createServerConfig(std::get<0>(GetParam()),
                                          std::get<1>(GetParam()),
                                          std::get<2>(GetParam()))}
     {
@@ -206,13 +215,20 @@ protected:
                 }
                 iEncoders->getEncoders(jointPositions.data());
                 iEncoders->getEncoderSpeeds(jointVelocities.data());
-#if YARP_VERSION_MAJOR > 3
-                iPositionControl->checkMotionDone(axis, motionDone);
-#else
-                iPositionControl->checkMotionDone(axis, &motionDone);
-#endif
+                motionDone = checkMotionDone();
             })
             .Finalize();
+    }
+
+    bool checkMotionDone()
+    {
+        bool done{false};
+#if YARP_VERSION_MAJOR > 3
+        iPositionControl->checkMotionDone(axis, done);
+#else
+        iPositionControl->checkMotionDone(axis, &done);
+#endif
+        return done;
     }
 
     void run(int iterations)
@@ -378,9 +394,11 @@ TEST_P(ControlBoardVelocityAndMixedFixture, MixedControlCombinesPositionAndVeloc
 
 std::string testParamName(const testing::TestParamInfo<ControlBoardVelocityAndMixedParam>& info)
 {
-    const std::string model = std::get<0>(info.param) == TestModel::SinglePendulum
-                                  ? "SinglePendulum"
-                                  : "CoupledPendulum";
+    std::string model{"SinglePendulum"};
+    if (std::get<0>(info.param) == TestModel::CoupledPendulum)
+    {
+        model = "CoupledPendulum";
+    }
     return model + "_" + std::get<1>(info.param) + "_" + std::get<2>(info.param);
 }
 
@@ -393,13 +411,13 @@ INSTANTIATE_TEST_SUITE_P(
     testParamName);
 
 #if defined GZ_SIM_YARP_PLUGINS_ENABLE_TESTS_WITH_ICUB_MAIN
-INSTANTIATE_TEST_SUITE_P(
-    CoupledPendulum,
-    ControlBoardVelocityAndMixedFixture,
-    testing::Combine(testing::Values(TestModel::CoupledPendulum),
-                     testing::Values("direct_velocity_pid", "integrator_and_position_pid"),
-                     testing::Values("minimum_jerk")),
-    testParamName);
+INSTANTIATE_TEST_SUITE_P(CoupledPendulum,
+                         ControlBoardVelocityAndMixedFixture,
+                         testing::Combine(testing::Values(TestModel::CoupledPendulum),
+                                          testing::Values("direct_velocity_pid",
+                                                          "integrator_and_position_pid"),
+                                          testing::Values("minimum_jerk")),
+                         testParamName);
 #endif // GZ_SIM_YARP_PLUGINS_ENABLE_TESTS_WITH_ICUB_MAIN
 
 } // namespace test
