@@ -395,6 +395,8 @@ bool ConstSpeedTrajectoryGenerator::initTrajectory(double current_pos,
     m_speed = speed;
     m_acceleration = acceleration; // unused
     m_computed_reference = m_x0;
+    // computeTrajectory does not update the flag if the target is already reached
+    m_trajectory_complete = (m_xf == m_x0);
     return true;
 }
 

@@ -113,12 +113,17 @@ bool ControlBoardData::setControlMode(int j, int mode)
         {
             for (auto& actuatedAxis : coupledActuatedAxes)
             {
-                this->actuatedAxes.at(actuatedAxis).commonJointProperties.controlMode = desired_mode;
+                auto& axis = this->actuatedAxes.at(actuatedAxis);
+                axis.commonJointProperties.controlMode = desired_mode;
+                // The references of all the coupled axes are reset, since a later call of
+                // setControlMode for one of them returns early (mode already set)
+                resetReferences(axis, desired_mode);
             }
             for (auto& physicalJoint : coupledPhysicalJoints)
             {
                 this->physicalJoints.at(physicalJoint).commonJointProperties.controlMode = desired_mode;
             }
+            return true;
         } // if the joint is not coupled, we change the control mode only for the selected joint
         else
         {
@@ -131,23 +136,33 @@ bool ControlBoardData::setControlMode(int j, int mode)
         actAxis.commonJointProperties.controlMode = desired_mode;
     }
 
-    // Reset reference values when switching control mode
-    actAxis.commonJointProperties.refPosition = actAxis.commonJointProperties.position;
-    actAxis.commonJointProperties.refVelocity = 0.0;
-    actAxis.commonJointProperties.refTorque = 0.0;
-    actAxis.trajectoryGenerationRefPosition = actAxis.commonJointProperties.position;
-
-    if (desired_mode == VOCAB_CM_POSITION)
-    {
-        actAxis.trajectoryGenerator->initTrajectory(
-            actAxis.commonJointProperties.position,
-            actAxis.trajectoryGenerationRefPosition,
-            actAxis.trajectoryGenerationRefSpeed,
-            actAxis.trajectoryGenerationRefAcceleration,
-            this->controlUpdatePeriod);
-    }
+    resetReferences(actAxis, desired_mode);
 
     return true;
+}
+
+void ControlBoardData::resetReferences(ActuatedAxisProperties& axis, int mode)
+{
+    // Reset reference values when switching control mode
+    axis.commonJointProperties.refPosition = axis.commonJointProperties.position;
+    axis.commonJointProperties.refVelocity = 0.0;
+    axis.commonJointProperties.refTorque = 0.0;
+    axis.trajectoryGenerationRefPosition = axis.commonJointProperties.position;
+    axis.mixedModeVelocityIntegral = 0.0;
+
+    if (axis.speedRampHandler)
+    {
+        axis.speedRampHandler->stop();
+    }
+
+    if ((mode == VOCAB_CM_POSITION || mode == VOCAB_CM_MIXED) && axis.trajectoryGenerator)
+    {
+        axis.trajectoryGenerator->initTrajectory(axis.commonJointProperties.position,
+                                                 axis.trajectoryGenerationRefPosition,
+                                                 axis.trajectoryGenerationRefSpeed,
+                                                 axis.trajectoryGenerationRefAcceleration,
+                                                 this->controlUpdatePeriod);
+    }
 }
 
 double ControlBoardData::convertGazeboGainToUserGain(PhysicalJointProperties& joint, double value)

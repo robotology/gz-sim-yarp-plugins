@@ -7,6 +7,8 @@
 #include <gzyarp/Common.hh>
 #include <gzyarp/ConfigurationHelpers.hh>
 
+#include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
@@ -335,6 +337,12 @@ bool ControlBoard::setJointProperties(EntityComponentManager& _ecm)
             return false;
         }
 
+        if (!initializeVelocityControlType())
+        {
+            yError() << "Error while setting the velocity control type";
+            return false;
+        }
+
 #if (YARP_VERSION_MAJOR > 3)
        for (int i = 0; i < m_controlBoardData.physicalJoints.size(); ++i)
        {
@@ -551,19 +559,48 @@ bool ControlBoard::updateTrajectories(const UpdateInfo& _info, EntityComponentMa
 
     // TODO: execute the following at control update time
 
+    // Simulation time step, used to integrate the velocity references into position references
+    const double dt = std::chrono::duration<double>(_info.dt).count();
+
     for (auto& joint : m_controlBoardData.actuatedAxes)
     {
+        const auto controlMode = joint.commonJointProperties.controlMode;
 
-        switch (joint.commonJointProperties.controlMode)
+        // Velocity reference (VELOCITY and MIXED): ramp to the commanded velocity, stop if no
+        // command was received recently
+        if ((controlMode == VOCAB_CM_VELOCITY || controlMode == VOCAB_CM_MIXED)
+            && joint.speedRampHandler)
+        {
+            if (joint.velocityWatchdog->isExpired())
+            {
+                joint.speedRampHandler->stop();
+            }
+            joint.speedRampHandler->update();
+            joint.commonJointProperties.refVelocity = joint.speedRampHandler->getCurrentValue();
+        }
+
+        switch (controlMode)
         {
         case VOCAB_CM_POSITION:
             joint.commonJointProperties.refPosition = joint.trajectoryGenerator->computeTrajectory();
             joint.isMotionDone = joint.trajectoryGenerator->isMotionDone();
             break;
-        case VOCAB_CM_MIXED:
-            // TODO when implementing mixed control mode
-            yError() << "Control mode MIXED not implemented yet";
+        case VOCAB_CM_MIXED: {
+            // Position reference = trajectory of the last positionMove + integral of the velocity
+            // references of velocityMove (equivalent to gazebo-yarp-plugins, that sums the
+            // trajectory steps and the velocity integral)
+            const double trajectoryReference = joint.trajectoryGenerator->computeTrajectory();
+            joint.mixedModeVelocityIntegral += joint.commonJointProperties.refVelocity * dt;
+            joint.commonJointProperties.refPosition
+                = std::clamp(trajectoryReference + joint.mixedModeVelocityIntegral,
+                             joint.commonJointProperties.positionLimitMin,
+                             joint.commonJointProperties.positionLimitMax);
+            // anti-windup: do not keep integrating the velocity beyond the position limits
+            joint.mixedModeVelocityIntegral
+                = joint.commonJointProperties.refPosition - trajectoryReference;
+            joint.isMotionDone = joint.trajectoryGenerator->isMotionDone();
             break;
+        }
 #if (YARP_VERSION_MAJOR > 3)
         case VOCAB_CM_VELOCITY_DIRECT:
             if (joint.velocityWatchdog->isExpired())
@@ -573,15 +610,14 @@ bool ControlBoard::updateTrajectories(const UpdateInfo& _info, EntityComponentMa
             break;
 #endif
         case VOCAB_CM_VELOCITY:
-            if (joint.speedRampHandler)
+            if (m_controlBoardData.velocityControlType
+                == VelocityControlType::IntegratorAndPositionPid)
             {
-                if (joint.velocityWatchdog->isExpired())
-                {
-                    joint.speedRampHandler->stop();
-                }
-                joint.speedRampHandler->update();
-                joint.commonJointProperties.refVelocity  = joint.speedRampHandler->getCurrentValue();
-                //yCDebug(GAZEBOCONTROLBOARD) << joint.commonJointProperties.refVelocity;
+                joint.commonJointProperties.refPosition
+                    = std::clamp(joint.commonJointProperties.refPosition
+                                     + joint.commonJointProperties.refVelocity * dt,
+                                 joint.commonJointProperties.positionLimitMin,
+                                 joint.commonJointProperties.positionLimitMax);
             }
             break;
         }
@@ -597,19 +633,28 @@ bool ControlBoard::updateReferences(const UpdateInfo& _info, EntityComponentMana
     double forceReference{};
 
     if(m_controlBoardData.ijointcoupling) {
-        // If a coupling is present, we need to convert the actuated axes references to physical joints references (both position and torque)
+        // If a coupling is present, we need to convert the actuated axes references to physical
+        // joints references (position, velocity and torque)
         for (int i = 0; i < m_controlBoardData.actuatedAxes.size(); i++)
         {
             m_actuatedAxesPositionBuffer[i] = m_controlBoardData.actuatedAxes[i].commonJointProperties.refPosition;
+            m_actuatedAxesRefVelocityBuffer[i]
+                = m_controlBoardData.actuatedAxes[i].commonJointProperties.refVelocity;
             m_actuatedAxesTorqueBuffer[i] = m_controlBoardData.actuatedAxes[i].commonJointProperties.refTorque;
         }
 
         m_controlBoardData.ijointcoupling->convertFromActuatedAxesToPhysicalJointsPos(m_actuatedAxesPositionBuffer, m_physicalJointsPositionBuffer);
+        m_controlBoardData.ijointcoupling
+            ->convertFromActuatedAxesToPhysicalJointsVel(m_actuatedAxesPositionBuffer,
+                                                         m_actuatedAxesRefVelocityBuffer,
+                                                         m_physicalJointsRefVelocityBuffer);
         m_controlBoardData.ijointcoupling->convertFromActuatedAxesToPhysicalJointsTrq(m_actuatedAxesPositionBuffer, m_actuatedAxesTorqueBuffer, m_physicalJointsTorqueBuffer);
 
         for(auto i = 0; i < m_controlBoardData.physicalJoints.size(); i++)
         {
             m_controlBoardData.physicalJoints[i].commonJointProperties.refPosition = m_physicalJointsPositionBuffer[i];
+            m_controlBoardData.physicalJoints[i].commonJointProperties.refVelocity
+                = m_physicalJointsRefVelocityBuffer[i];
             m_controlBoardData.physicalJoints[i].commonJointProperties.refTorque = m_physicalJointsTorqueBuffer[i];
         }
     }
@@ -627,7 +672,18 @@ bool ControlBoard::updateReferences(const UpdateInfo& _info, EntityComponentMana
     {
         auto& joint = m_controlBoardData.physicalJoints[i];
 
-        switch (joint.commonJointProperties.controlMode)
+        // With integrator_and_position_pid the velocity reference has been integrated into
+        // refPosition in updateTrajectories, therefore the joint is controlled as in position mode
+        // (as in gazebo-yarp-plugins)
+        int controlLaw = joint.commonJointProperties.controlMode;
+        if (controlLaw == VOCAB_CM_VELOCITY
+            && m_controlBoardData.velocityControlType
+                   == VelocityControlType::IntegratorAndPositionPid)
+        {
+            controlLaw = VOCAB_CM_POSITION;
+        }
+
+        switch (controlLaw)
         {
         case VOCAB_CM_TORQUE:
             forceReference = joint.commonJointProperties.refTorque;
@@ -658,7 +714,9 @@ bool ControlBoard::updateReferences(const UpdateInfo& _info, EntityComponentMana
             break;
         }
         case VOCAB_CM_POSITION:
-        {
+        case VOCAB_CM_MIXED: {
+            // MIXED tracks the combined position reference with the position PID (as in
+            // gazebo-yarp-plugins)
             auto& pid = joint.pidControllers[joint.selected_pos_pid];
             forceReference = pid.Update(ControlBoardData::convertUserToGazebo(joint, joint.commonJointProperties.position)
                                         - ControlBoardData::convertUserToGazebo(joint, joint.commonJointProperties.refPosition),
@@ -676,7 +734,7 @@ bool ControlBoard::updateReferences(const UpdateInfo& _info, EntityComponentMana
         }
         case VOCAB_CM_POSITION:
         case VOCAB_CM_POSITION_DIRECT:
-        {
+        case VOCAB_CM_MIXED: {
             // TODO manage motor positions instead of joint positions when implemented
             auto& pid = joint.pidControllers[yarp::dev::PidControlTypeEnum::VOCAB_PIDTYPE_POSITION];
             forceReference = pid.Update(ControlBoardData::convertUserToGazebo(joint, joint.commonJointProperties.position)
@@ -828,6 +886,36 @@ bool ControlBoard::initializePIDs(yarp::dev::PidControlTypeEnum pid_type)
 
     setJointPIDs(cUnits, yarpPIDs, pid_type);
 
+    return true;
+}
+
+bool ControlBoard::initializeVelocityControlType()
+{
+    // Same parameter as in gazebo-yarp-plugins; if it is missing, the velocity PID is used
+    // directly (previous behaviour of gz-sim-yarp-plugins)
+    Bottle velocityGroup = m_pluginParameters.findGroup("VELOCITY_CONTROL");
+    yarp::os::Value typeValue = velocityGroup.find("velocityControlImplementationType");
+    if (velocityGroup.isNull() || typeValue.isNull())
+    {
+        m_controlBoardData.velocityControlType = VelocityControlType::DirectVelocityPid;
+        return true;
+    }
+
+    const std::string type = typeValue.asString();
+    if (type == "direct_velocity_pid")
+    {
+        m_controlBoardData.velocityControlType = VelocityControlType::DirectVelocityPid;
+    } else if (type == "integrator_and_position_pid")
+    {
+        m_controlBoardData.velocityControlType = VelocityControlType::IntegratorAndPositionPid;
+    } else
+    {
+        yError() << "VELOCITY_CONTROL: unsupported value" << type
+                 << "of velocityControlImplementationType; supported values are"
+                 << "direct_velocity_pid and integrator_and_position_pid";
+        return false;
+    }
+    yInfo() << "Velocity control implementation type:" << type;
     return true;
 }
 
@@ -1323,6 +1411,8 @@ bool ControlBoard::configureBuffers() {
     m_actuatedAxesVelocityBuffer.resize(nrOfActuatedAxes);
     m_actuatedAxesAcceleratonBuffer.resize(nrOfActuatedAxes);
     m_actuatedAxesTorqueBuffer.resize(nrOfActuatedAxes);
+    m_actuatedAxesRefVelocityBuffer.resize(nrOfActuatedAxes);
+    m_physicalJointsRefVelocityBuffer.resize(nrOfPhysicalJoints);
     m_controlBoardData.physicalJoints.resize(nrOfPhysicalJoints);
     m_physicalJointsPositionBuffer.resize(nrOfPhysicalJoints);
     m_physicalJointsVelocityBuffer.resize(nrOfPhysicalJoints);

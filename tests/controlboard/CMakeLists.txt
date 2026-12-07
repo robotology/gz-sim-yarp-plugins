@@ -2,6 +2,7 @@ set(TESTS
   ControlBoardTorqueControlTest
   ControlBoardPositionDirectControlTest
   ControlBoardPositionControlTest
+  ControlBoardVelocityAndMixedControlTest
   ControlBoardCommonsTest
   ControlBoardOnMultipleGazeboInstancesTest
   ControlBoardInitialConfigurationTest
