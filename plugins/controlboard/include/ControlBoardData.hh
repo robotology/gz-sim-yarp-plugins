@@ -85,7 +85,20 @@ struct ActuatedAxisProperties
     double trajectoryGenerationRefPosition{0.0};
     double trajectoryGenerationRefSpeed{0.0};
     double trajectoryGenerationRefAcceleration{0.0};
+    // MIXED control mode: integral of the velocity references, added to the trajectory reference
+    double mixedModeVelocityIntegral{0.0};
     bool isMotionDone{true};
+};
+
+// How the VELOCITY control mode is implemented, see velocityControlImplementationType
+// in the VELOCITY_CONTROL group of the configuration (same as in gazebo-yarp-plugins)
+enum class VelocityControlType
+{
+    // the velocity error is fed to the velocity PID
+    DirectVelocityPid,
+    // the velocity reference is integrated into a position reference, that is tracked by the
+    // position PID
+    IntegratorAndPositionPid
 };
 
 class ControlBoardData
@@ -98,6 +111,7 @@ public:
     yarp::dev::IJointCoupling* ijointcoupling{nullptr};
     // TODO (xela95): read this value from configuration file
     std::chrono::milliseconds controlUpdatePeriod = std::chrono::milliseconds(1);
+    VelocityControlType velocityControlType{VelocityControlType::DirectVelocityPid};
 
     bool initCoupledJoints();
     bool setInteractionMode(int axis, yarp::dev::InteractionModeEnum mode);
@@ -108,6 +122,8 @@ public:
     static double convertGazeboToUser(PhysicalJointProperties& joint, double value);
     static double convertUserToGazebo(PhysicalJointProperties& joint, double value);
 private:
+    void resetReferences(ActuatedAxisProperties& axis, int mode);
+
     yarp::sig::VectorOf<size_t> coupledActuatedAxes, coupledPhysicalJoints;
 };
 

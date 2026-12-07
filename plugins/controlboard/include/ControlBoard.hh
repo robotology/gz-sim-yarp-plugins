@@ -66,6 +66,8 @@ private:
         m_physicalJointsAcceleratonBuffer, m_physicalJointsTorqueBuffer;
     yarp::sig::Vector m_actuatedAxesPositionBuffer, m_actuatedAxesVelocityBuffer,
         m_actuatedAxesAcceleratonBuffer, m_actuatedAxesTorqueBuffer;
+    // buffers for the conversion of the velocity references through the coupling
+    yarp::sig::Vector m_actuatedAxesRefVelocityBuffer, m_physicalJointsRefVelocityBuffer;
 
     enum class AngleUnitEnum
     {
@@ -83,6 +85,7 @@ private:
                                                const gz::msgs::Wrench& wrench,
                                                const gz::sim::EntityComponentManager& ecm) const;
     bool initializePIDs(yarp::dev::PidControlTypeEnum pid_type);
+    bool initializeVelocityControlType();
     bool tryGetGroup(const yarp::os::Bottle& in,
                      std::vector<double>& out,
                      const std::string& key,

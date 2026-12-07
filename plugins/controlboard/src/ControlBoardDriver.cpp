@@ -936,8 +936,18 @@ YARP_DEV_RETURN_VALUE_TYPE_CH40 ControlBoardDriver::positionMove(int j, double r
     auto limitMin = joint.commonJointProperties.positionLimitMin;
     auto limitMax = joint.commonJointProperties.positionLimitMax;
 
+    // In MIXED mode the velocity integral accumulated so far is absorbed into the start of the new
+    // trajectory: the trajectory starts from the current reference (and not from the measured
+    // position), so that the reference is continuous and ends exactly at the target
+    double startPosition = joint.commonJointProperties.position;
+    if (joint.commonJointProperties.controlMode == VOCAB_CM_MIXED)
+    {
+        startPosition = joint.commonJointProperties.refPosition;
+        joint.mixedModeVelocityIntegral = 0.0;
+    }
+
     joint.trajectoryGenerator->setLimits(limitMin, limitMax);
-    joint.trajectoryGenerator->initTrajectory(joint.commonJointProperties.position,
+    joint.trajectoryGenerator->initTrajectory(startPosition,
                                               joint.trajectoryGenerationRefPosition,
                                               joint.trajectoryGenerationRefSpeed,
                                               joint.trajectoryGenerationRefAcceleration,
@@ -1270,18 +1280,37 @@ YARP_DEV_RETURN_VALUE_TYPE_CH40 ControlBoardDriver::stop(int j)
         m_controlBoardData->actuatedAxes.at(j).commonJointProperties.refPosition = m_controlBoardData->actuatedAxes.at(j).commonJointProperties.position;
         break;
     case VOCAB_CM_VELOCITY:
-        // TODO velocity control
-        yWarning() << "stop not implemented for velocity control mode";
+    {
+        auto& axis = m_controlBoardData->actuatedAxes.at(j);
+        axis.commonJointProperties.refVelocity = 0;
+        axis.speedRampHandler->stop();
+        // with integrator_and_position_pid the joint holds the current position
+        axis.commonJointProperties.refPosition = axis.commonJointProperties.position;
         break;
+    }
 #if (YARP_VERSION_MAJOR > 3)
     case VOCAB_CM_VELOCITY_DIRECT:
         m_controlBoardData->actuatedAxes.at(j).commonJointProperties.refVelocity = 0;
         break;
 #endif
     case VOCAB_CM_MIXED:
-        yWarning() << "stop not implemented for mixed control mode";
-        // TODO mixed control
+    {
+        // stop the velocity part and the trajectory; the joint holds the current position
+        auto& axis = m_controlBoardData->actuatedAxes.at(j);
+        const double position = axis.commonJointProperties.position;
+        axis.commonJointProperties.refVelocity = 0;
+        axis.speedRampHandler->stop();
+        axis.mixedModeVelocityIntegral = 0.0;
+        axis.commonJointProperties.refPosition = position;
+        axis.trajectoryGenerationRefPosition = position;
+        // a trajectory from and to the current position, i.e. hold the current position
+        axis.trajectoryGenerator->initTrajectory(position,
+                                                 position,
+                                                 axis.trajectoryGenerationRefSpeed,
+                                                 axis.trajectoryGenerationRefAcceleration,
+                                                 m_controlBoardData->controlUpdatePeriod);
         break;
+    }
     }
 
     return YARP_DEV_RETURN_VALUE_OK_CH40;
@@ -1604,6 +1633,8 @@ YARP_DEV_RETURN_VALUE_TYPE_CH40 ControlBoardDriver::getTargetPositions(const int
 
 YARP_DEV_RETURN_VALUE_TYPE_CH40 ControlBoardDriver::velocityMove(int j, double sp)
 {
+    std::lock_guard<std::mutex> lock(m_controlBoardData->mutex);
+
     size_t numberOfJoints = m_controlBoardData->actuatedAxes.size();
     if (j >= 0 && static_cast<size_t>(j) < numberOfJoints)
     {
