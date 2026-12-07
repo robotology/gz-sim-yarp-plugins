@@ -1027,7 +1027,7 @@ YARP_DEV_RETURN_VALUE_TYPE_CH40 ControlBoardDriver::checkMotionDone(int j, bool*
 YARP_DEV_RETURN_VALUE_TYPE_CH40 ControlBoardDriver::checkMotionDone(bool& flag)
 {
     flag=true;
-    for (int i = 0; i < i < m_controlBoardData->actuatedAxes.size(); i++)
+    for (size_t i = 0; i < m_controlBoardData->actuatedAxes.size(); i++)
     {
         bool temp;
         if (!ControlBoardDriver::checkMotionDone(i, temp))
@@ -1048,12 +1048,16 @@ YARP_DEV_RETURN_VALUE_TYPE_CH40 ControlBoardDriver::checkMotionDone(bool* flag)
         return YARP_DEV_RETURN_VALUE_ERROR_METHOD_FAILED_CH40;
     }
 
+    // flag is a single value for all the axes (IPositionControl::checkMotionDone(bool*))
+    *flag = true;
     for (size_t i = 0; i < m_controlBoardData->actuatedAxes.size(); i++)
     {
-        if (!ControlBoardDriver::checkMotionDone(i, &flag[i]))
+        bool temp = true;
+        if (!ControlBoardDriver::checkMotionDone(i, &temp))
         {
             return YARP_DEV_RETURN_VALUE_ERROR_METHOD_FAILED_CH40;
         }
+        *flag = *flag && temp;
     }
 
     return YARP_DEV_RETURN_VALUE_OK_CH40;
