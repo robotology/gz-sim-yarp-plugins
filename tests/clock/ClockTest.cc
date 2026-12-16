@@ -20,6 +20,7 @@
 #include <yarp/os/BufferedPort.h>
 #include <yarp/os/Log.h>
 #include <yarp/os/Network.h>
+#include <yarp/os/Time.h>
 
 #include "process.hpp"
 
@@ -129,6 +130,8 @@ TEST_F(ClockTestFixture, SimulationResetsIfYARPClockIsSetAndYARPNWSAreUsed)
     auto modelPath = std::filesystem::path(CMAKE_CURRENT_SOURCE_DIR) / "modelWithYARPPortsNWS.sdf";
     gz::sim::TestFixture fixture(modelPath.string());
     fixture.Finalize();
+    ASSERT_TRUE(yarp::os::Time::isNetworkClock());
+    ASSERT_TRUE(yarp::os::Time::isValid());
 
     const int iterations = 10;
     const int deltaTns = 1e6; // 1ms
