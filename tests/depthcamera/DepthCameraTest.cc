@@ -203,8 +203,11 @@ TEST(DepthCameraTest, PluginTest)
         EXPECT_FALSE(irgbdsensor->setDepthClipPlanes(nearPlane, farPlane));
         EXPECT_TRUE(irgbdsensor->getDepthMirroring(mirror));
         EXPECT_FALSE(irgbdsensor->setDepthMirroring(mirror));
-        yarp::sig::Matrix extrinsic; 
+#if !defined(YARP_DEV_RETURN_VALUE_IS_GE_40)
+        // TODO: Re-enable with YARP 4 once its RPC reader can decode empty matrices.
+        yarp::sig::Matrix extrinsic;
         EXPECT_FALSE(irgbdsensor->getExtrinsicParam(extrinsic));
+#endif
     }
 
     fixture.Server()->Stop();

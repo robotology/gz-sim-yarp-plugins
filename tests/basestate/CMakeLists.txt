@@ -8,10 +8,12 @@ target_link_libraries(BaseStateTest
   YARP::YARP_init
   YARP::YARP_sig
   gz-sim-yarp-device-registry
-  gz-sim-yarp-basestate-system
   gz-sim-yarp-commons
   test-helpers
 )
+target_include_directories(BaseStateTest PRIVATE
+  $<TARGET_PROPERTY:gz-sim-yarp-basestate-system,INTERFACE_INCLUDE_DIRECTORIES>)
+add_dependencies(BaseStateTest gz-sim-yarp-basestate-system gz-sim-yarp-robotinterface-system)
 add_test(NAME BaseStateTest
          COMMAND BaseStateTest
          ENVIRONMENT "YARP_PORT_PREFIX=BaseStateTest_${CMAKE_RANDOM_UUID}")

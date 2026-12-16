@@ -1,5 +1,6 @@
 #include <DeviceRegistry.hh>
 
+#include <atomic>
 #include <chrono>
 #include <memory>
 #include <string>
@@ -14,6 +15,7 @@
 #include <sdf/Element.hh>
 
 #include <thread>
+#include <yarp/conf/environment.h>
 #include <yarp/os/Bottle.h>
 #include <yarp/os/BufferedPort.h>
 #include <yarp/os/Log.h>
@@ -124,6 +126,25 @@ public:
             {
                 yError() << "Failed to open port" << m_portName;
                 return;
+            }
+
+            if (m_resetYARPClockAfterPortCreation
+                && yarp::conf::environment::get_string("YARP_CLOCK") == m_portName)
+            {
+                // Finish switching clocks before other plugins can start periodic threads.
+                // YARP waits for its first timestamp, so publish time zero until it connects.
+                std::atomic<bool> clockReady{false};
+                std::thread initializeClock([&clockReady]() {
+                    yarp::os::NetworkBase::yarpClockInit(yarp::os::YARP_CLOCK_DEFAULT);
+                    clockReady = true;
+                });
+                while (!clockReady)
+                {
+                    publishTime(std::chrono::steady_clock::duration::zero());
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                }
+                initializeClock.join();
+                m_resetYARPClockAfterPortCreation = false;
             }
 
             m_gzInstanceId = DeviceRegistry::getGzInstanceId(_ecm);

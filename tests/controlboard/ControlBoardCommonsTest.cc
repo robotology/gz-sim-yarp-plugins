@@ -1,6 +1,7 @@
 #include <ControlBoardData.hh>
 #include <DeviceRegistry.hh>
 #include <gzyarp/Common.hh>
+#include <gzyarp/YarpDevReturnValueCompat.h>
 
 #include <gtest/gtest.h>
 

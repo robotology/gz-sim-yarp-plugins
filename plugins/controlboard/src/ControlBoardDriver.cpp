@@ -1026,15 +1026,15 @@ YARP_DEV_RETURN_VALUE_TYPE_CH40 ControlBoardDriver::checkMotionDone(int j, bool*
 #ifdef YARP_DEV_RETURN_VALUE_IS_GE_40
 YARP_DEV_RETURN_VALUE_TYPE_CH40 ControlBoardDriver::checkMotionDone(bool& flag)
 {
-    flag=true;
-    for (int i = 0; i < i < m_controlBoardData->actuatedAxes.size(); i++)
+    flag = true;
+    for (size_t i = 0; i < m_controlBoardData->actuatedAxes.size(); i++)
     {
         bool temp;
         if (!ControlBoardDriver::checkMotionDone(i, temp))
         {
             return YARP_DEV_RETURN_VALUE_ERROR_METHOD_FAILED_CH40;
         }
-        flag&=temp;
+        flag &= temp;
     }
 
     return YARP_DEV_RETURN_VALUE_OK_CH40;

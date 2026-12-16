@@ -22,8 +22,10 @@ foreach(TEST ${TESTS})
       YARP::YARP_os
       YARP::YARP_init
       gz-sim-yarp-commons
-      gz-sim-yarp-device-registry
-      gz-sim-yarp-controlboard-system)
+      gz-sim-yarp-device-registry)
+  target_include_directories(${TEST} PRIVATE
+    $<TARGET_PROPERTY:gz-sim-yarp-controlboard-system,INTERFACE_INCLUDE_DIRECTORIES>)
+  add_dependencies(${TEST} gz-sim-yarp-controlboard-system)
 
   add_test(NAME ${TEST}
        COMMAND ${TEST})
@@ -36,3 +38,6 @@ foreach(TEST ${TESTS})
 
 
 endforeach()
+
+add_dependencies(ControlBoardCommonsTest gz-sim-yarp-robotinterface-system)
+add_dependencies(ControlBoardInitialConfigurationTest gz-sim-yarp-configurationoverride-system)
