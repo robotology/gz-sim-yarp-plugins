@@ -12,12 +12,6 @@ PRIVATE
   YARP::YARP_os
   YARP::YARP_init
   gz-sim-yarp-device-registry
-  gz-sim-yarp-basestate-system
-  gz-sim-yarp-camera-system
-  gz-sim-yarp-controlboard-system
-  gz-sim-yarp-forcetorque-system
-  gz-sim-yarp-imu-system
-  gz-sim-yarp-laser-system
 )
 
 target_link_libraries(ConfigurationParsingFromStringTest
@@ -30,13 +24,19 @@ PRIVATE
   YARP::YARP_os
   YARP::YARP_init
   gz-sim-yarp-device-registry
-  gz-sim-yarp-basestate-system
-  gz-sim-yarp-camera-system
-  gz-sim-yarp-controlboard-system
-  gz-sim-yarp-forcetorque-system
-  gz-sim-yarp-imu-system
-  gz-sim-yarp-laser-system
 )
+
+# Gazebo loads the system plugins at runtime. Linking them into the test
+# executables can make their GzPluginHook symbols override other plugins' hooks.
+foreach(test ConfigurationParsingFromFileTest ConfigurationParsingFromStringTest)
+  add_dependencies(${test}
+    gz-sim-yarp-basestate-system
+    gz-sim-yarp-camera-system
+    gz-sim-yarp-forcetorque-system
+    gz-sim-yarp-imu-system
+    gz-sim-yarp-laser-system)
+endforeach()
+add_dependencies(ConfigurationParsingFromFileTest gz-sim-yarp-controlboard-system)
 
 target_link_libraries(ConcurrentInstancesTest
 PRIVATE
