@@ -266,6 +266,11 @@ TEST_F(ControlBoardPositionFixture, CheckPositionTrackingWithTrajectoryGeneratio
     // Final assertions
     ASSERT_TRUE(configured);
     ASSERT_TRUE(motionDone);
+#ifdef YARP_DEV_RETURN_VALUE_IS_GE_40
+    bool allMotionDone{false};
+    ASSERT_TRUE(iPositionControl->checkMotionDone(allMotionDone));
+    EXPECT_TRUE(allMotionDone);
+#endif
 
     // Verify that the final error is within the accepted tolerance
     std::cerr << "Final tracking error: " << jointPosError << std::endl;
