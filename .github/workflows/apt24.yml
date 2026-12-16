@@ -20,8 +20,8 @@ jobs:
       matrix:
         build_type: [Release, Debug]
         os: [ubuntu-24.04]
-        ycm_tag: [v0.16.2]
-        yarp_tag: [yarp-3.12]
+        ycm_tag: [v0.18.7]
+        yarp_tag: [yarp-4.0]
         gazebo_distro: [harmonic]
 
     steps:
