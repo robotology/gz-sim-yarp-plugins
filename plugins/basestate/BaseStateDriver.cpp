@@ -1,5 +1,6 @@
 #include <BaseStateShared.hh>
 #include <DeviceRegistry.hh>
+#include <gzyarp/YarpDevReturnValueCompat.h>
 #include <gzyarp/Common.hh>
 
 #include <cstddef>
@@ -160,10 +161,18 @@ public:
     // MultipleAnalogSensors family implementations
 
     // IPositionSensors (worldBasePose.Pos())
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfPositionSensors(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfPositionSensors() const override
     {
         return 1;
     }
+#endif
     yarp::dev::MAS_status getPositionSensorStatus(size_t idx) const override
     {
         if (idx != 0)
@@ -172,48 +181,56 @@ public:
         }
         return yarp::dev::MAS_status::MAS_OK;
     }
-    bool getPositionSensorName(size_t idx, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getPositionSensorName(size_t idx, std::string& name) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         name = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool getPositionSensorFrameName(size_t idx, std::string& frame) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getPositionSensorFrameName(size_t idx, std::string& frame) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         frame = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool getPositionSensorMeasure(size_t idx, yarp::sig::Vector& out, double& ts) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getPositionSensorMeasure(size_t idx, yarp::sig::Vector& out, double& ts) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         out.resize(3);
         std::lock_guard<std::mutex> lock(m_baseLinkData->mutex);
         if (!m_baseLinkData->dataAvailable)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_NOT_READY_CH41;
         }
         out[0] = m_baseLinkData->position[0];
         out[1] = m_baseLinkData->position[1];
         out[2] = m_baseLinkData->position[2];
         ts = m_baseLinkData->simTimestamp.getTime();
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
     // IOrientationSensors (worldBasePose.Rot()) as roll-pitch-yaw
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfOrientationSensors(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfOrientationSensors() const override
     {
         return 1;
     }
+#endif
     yarp::dev::MAS_status getOrientationSensorStatus(size_t idx) const override
     {
         if (idx != 0)
@@ -222,51 +239,59 @@ public:
         }
         return yarp::dev::MAS_status::MAS_OK;
     }
-    bool getOrientationSensorName(size_t idx, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getOrientationSensorName(size_t idx, std::string& name) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         name = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool getOrientationSensorFrameName(size_t idx, std::string& frame) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getOrientationSensorFrameName(size_t idx, std::string& frame) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         frame = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool getOrientationSensorMeasureAsRollPitchYaw(size_t idx,
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getOrientationSensorMeasureAsRollPitchYaw(size_t idx,
                                                    yarp::sig::Vector& rpy,
                                                    double& ts) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         rpy.resize(3);
         std::lock_guard<std::mutex> lock(m_baseLinkData->mutex);
         if (!m_baseLinkData->dataAvailable)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_NOT_READY_CH41;
         }
         // Convert from radians (Gazebo) to degrees (YARP)
         rpy[0] = ::gzyarp::convertRadiansToDegrees(m_baseLinkData->orientation[0]);
         rpy[1] = ::gzyarp::convertRadiansToDegrees(m_baseLinkData->orientation[1]);
         rpy[2] = ::gzyarp::convertRadiansToDegrees(m_baseLinkData->orientation[2]);
         ts = m_baseLinkData->simTimestamp.getTime();
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
     // ILinearVelocitySensors (worldBaseLinVel)
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfLinearVelocitySensors(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfLinearVelocitySensors() const override
     {
         return 1;
     }
+#endif
     yarp::dev::MAS_status getLinearVelocitySensorStatus(size_t idx) const override
     {
         if (idx != 0)
@@ -275,49 +300,57 @@ public:
         }
         return yarp::dev::MAS_status::MAS_OK;
     }
-    bool getLinearVelocitySensorName(size_t idx, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getLinearVelocitySensorName(size_t idx, std::string& name) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         name = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool getLinearVelocitySensorFrameName(size_t idx, std::string& frame) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getLinearVelocitySensorFrameName(size_t idx, std::string& frame) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         frame = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool
+    YARP_DEV_RETURN_VALUE_TYPE_CH41
     getLinearVelocitySensorMeasure(size_t idx, yarp::sig::Vector& out, double& ts) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         out.resize(3);
         std::lock_guard<std::mutex> lock(m_baseLinkData->mutex);
         if (!m_baseLinkData->dataAvailable)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_NOT_READY_CH41;
         }
         out[0] = m_baseLinkData->linVel[0];
         out[1] = m_baseLinkData->linVel[1];
         out[2] = m_baseLinkData->linVel[2];
         ts = m_baseLinkData->simTimestamp.getTime();
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
     // IThreeAxisGyroscopes (worldBaseAngVel)
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfThreeAxisGyroscopes(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfThreeAxisGyroscopes() const override
     {
         return 1;
     }
+#endif
     yarp::dev::MAS_status getThreeAxisGyroscopeStatus(size_t idx) const override
     {
         if (idx != 0)
@@ -326,49 +359,57 @@ public:
         }
         return yarp::dev::MAS_status::MAS_OK;
     }
-    bool getThreeAxisGyroscopeName(size_t idx, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisGyroscopeName(size_t idx, std::string& name) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         name = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool getThreeAxisGyroscopeFrameName(size_t idx, std::string& frame) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisGyroscopeFrameName(size_t idx, std::string& frame) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         frame = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool getThreeAxisGyroscopeMeasure(size_t idx, yarp::sig::Vector& out, double& ts) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisGyroscopeMeasure(size_t idx, yarp::sig::Vector& out, double& ts) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         out.resize(3);
         std::lock_guard<std::mutex> lock(m_baseLinkData->mutex);
         if (!m_baseLinkData->dataAvailable)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_NOT_READY_CH41;
         }
         // Convert from rad/s to deg/s
         out[0] = ::gzyarp::convertRadiansToDegrees(m_baseLinkData->angVel[0]);
         out[1] = ::gzyarp::convertRadiansToDegrees(m_baseLinkData->angVel[1]);
         out[2] = ::gzyarp::convertRadiansToDegrees(m_baseLinkData->angVel[2]);
         ts = m_baseLinkData->simTimestamp.getTime();
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
     // IThreeAxisLinearAccelerometers (worldBaseLinAcc)
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfThreeAxisLinearAccelerometers(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfThreeAxisLinearAccelerometers() const override
     {
         return 1;
     }
+#endif
     yarp::dev::MAS_status getThreeAxisLinearAccelerometerStatus(size_t idx) const override
     {
         if (idx != 0)
@@ -377,50 +418,58 @@ public:
         }
         return yarp::dev::MAS_status::MAS_OK;
     }
-    bool getThreeAxisLinearAccelerometerName(size_t idx, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisLinearAccelerometerName(size_t idx, std::string& name) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         name = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool getThreeAxisLinearAccelerometerFrameName(size_t idx, std::string& frame) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisLinearAccelerometerFrameName(size_t idx, std::string& frame) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         frame = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool getThreeAxisLinearAccelerometerMeasure(size_t idx,
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisLinearAccelerometerMeasure(size_t idx,
                                                 yarp::sig::Vector& out,
                                                 double& ts) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         out.resize(3);
         std::lock_guard<std::mutex> lock(m_baseLinkData->mutex);
         if (!m_baseLinkData->dataAvailable)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_NOT_READY_CH41;
         }
         out[0] = m_baseLinkData->linAcc[0];
         out[1] = m_baseLinkData->linAcc[1];
         out[2] = m_baseLinkData->linAcc[2];
         ts = m_baseLinkData->simTimestamp.getTime();
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
     // IThreeAxisAngularAccelerometers (worldBaseAngAcc)
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfThreeAxisAngularAccelerometers(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfThreeAxisAngularAccelerometers() const override
     {
         return 1;
     }
+#endif
     yarp::dev::MAS_status getThreeAxisAngularAccelerometerStatus(size_t idx) const override
     {
         if (idx != 0)
@@ -429,44 +478,44 @@ public:
         }
         return yarp::dev::MAS_status::MAS_OK;
     }
-    bool getThreeAxisAngularAccelerometerName(size_t idx, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisAngularAccelerometerName(size_t idx, std::string& name) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         name = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool getThreeAxisAngularAccelerometerFrameName(size_t idx, std::string& frame) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisAngularAccelerometerFrameName(size_t idx, std::string& frame) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         frame = m_baseLinkName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    bool getThreeAxisAngularAccelerometerMeasure(size_t idx,
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisAngularAccelerometerMeasure(size_t idx,
                                                  yarp::sig::Vector& out,
                                                  double& ts) const override
     {
         if (idx != 0)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
         out.resize(3);
         std::lock_guard<std::mutex> lock(m_baseLinkData->mutex);
         if (!m_baseLinkData->dataAvailable)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_NOT_READY_CH41;
         }
         // Convert from rad/s^2 to deg/s^2
         out[0] = ::gzyarp::convertRadiansToDegrees(m_baseLinkData->angAcc[0]);
         out[1] = ::gzyarp::convertRadiansToDegrees(m_baseLinkData->angAcc[1]);
         out[2] = ::gzyarp::convertRadiansToDegrees(m_baseLinkData->angAcc[2]);
         ts = m_baseLinkData->simTimestamp.getTime();
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
     // IBaseStateData
