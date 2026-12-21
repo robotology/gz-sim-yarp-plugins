@@ -168,6 +168,21 @@ TEST(DepthCameraTest, PluginTest)
         bool mirror;
         EXPECT_TRUE(irgbdsensor->getRgbMirroring(mirror));
         EXPECT_FALSE(irgbdsensor->setRgbMirroring(mirror));
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+        yarp::sig::IntrinsicParams intrinsic;
+        EXPECT_TRUE(irgbdsensor->getRgbIntrinsicParam(intrinsic));
+        EXPECT_EQ(intrinsic.physFocalLength, 0.0);
+        EXPECT_EQ(intrinsic.focalLengthX, 554.256);
+        EXPECT_EQ(intrinsic.focalLengthY, 554.256);
+        EXPECT_EQ(intrinsic.distortionModel.k1, 1.0);
+        EXPECT_EQ(intrinsic.distortionModel.k2, 2.0);
+        EXPECT_EQ(intrinsic.distortionModel.k3, 3.0);
+        EXPECT_EQ(intrinsic.distortionModel.t1, 4.0);
+        EXPECT_EQ(intrinsic.distortionModel.t2, 5.0);
+        EXPECT_EQ(intrinsic.principalPointX, 322);
+        EXPECT_EQ(intrinsic.principalPointY, 243);
+        EXPECT_EQ(intrinsic.distortionModel.type, yarp::sig::CameraDistortionType::YARP_PLUMB_BOB);
+#else
         yarp::os::Property intrinsic;
         EXPECT_TRUE(irgbdsensor->getRgbIntrinsicParam(intrinsic));
         EXPECT_EQ(intrinsic.find("physFocalLength").asFloat64(), 0.0);
@@ -182,6 +197,7 @@ TEST(DepthCameraTest, PluginTest)
         EXPECT_EQ(intrinsic.find("principalPointY").asFloat64(), 243);
         EXPECT_EQ(intrinsic.find("rectificationMatrix").asList()->toString(), "1.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0");
         EXPECT_EQ(intrinsic.find("distortionModel").asString(), "plumb_bob");
+#endif
         EXPECT_EQ(irgbdsensor->getDepthHeight(), 480);
         EXPECT_EQ(irgbdsensor->getDepthWidth(), 640);
         EXPECT_FALSE(irgbdsensor->setDepthResolution(640, 480));
