@@ -1,4 +1,5 @@
 #include <DeviceRegistry.hh>
+#include <gzyarp/YarpDevReturnValueCompat.h>
 #include <ForceTorqueShared.hh>
 
 #include <cstddef>
@@ -71,10 +72,18 @@ public:
     }
 
     // SIX AXIS FORCE TORQUE SENSORS
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfSixAxisForceTorqueSensors(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfSixAxisForceTorqueSensors() const override
     {
         return 1;
     }
+#endif
 
     yarp::dev::MAS_status getSixAxisForceTorqueSensorStatus(size_t sens_index) const override
     {
@@ -86,35 +95,35 @@ public:
         return MAS_OK;
     }
 
-    bool getSixAxisForceTorqueSensorName(size_t sens_index, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getSixAxisForceTorqueSensorName(size_t sens_index, std::string& name) const override
     {
         if (sens_index >= 1)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
 
         name = m_sensorName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
-    bool
+    YARP_DEV_RETURN_VALUE_TYPE_CH41
     getSixAxisForceTorqueSensorFrameName(size_t sens_index, std::string& frameName) const override
     {
         if (sens_index >= 1)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
 
         frameName = m_frameName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
-    virtual bool getSixAxisForceTorqueSensorMeasure(size_t sens_index,
+    virtual YARP_DEV_RETURN_VALUE_TYPE_CH41 getSixAxisForceTorqueSensorMeasure(size_t sens_index,
                                                     yarp::sig::Vector& out,
                                                     double& timestamp) const override
     {
         if (sens_index >= 1)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
 
         if (out.size() != YarpForceTorqueChannelsNumber)
@@ -134,15 +143,23 @@ public:
         out = m_forceTorqueData;
 
         timestamp = m_sensorData->simTime;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
     // TEMPERATURE SENSORS
 
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfTemperatureSensors(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfTemperatureSensors() const override
     {
         return 1;
     }
+#endif
 
     yarp::dev::MAS_status getTemperatureSensorStatus(size_t sens_index) const override
     {
@@ -154,51 +171,51 @@ public:
         return MAS_OK;
     }
 
-    bool getTemperatureSensorName(size_t sens_index, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getTemperatureSensorName(size_t sens_index, std::string& name) const override
     {
         if (sens_index >= 1)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
 
         std::lock_guard<std::mutex> lock(m_sensorData->m_mutex);
         name = m_sensorName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
-    bool getTemperatureSensorFrameName(size_t sens_index, std::string& frameName) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getTemperatureSensorFrameName(size_t sens_index, std::string& frameName) const override
     {
         if (sens_index >= 1)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
 
         std::lock_guard<std::mutex> lock(m_sensorData->m_mutex);
         frameName = m_frameName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
-    bool
+    YARP_DEV_RETURN_VALUE_TYPE_CH41
     getTemperatureSensorMeasure(size_t sens_index, double& out, double& timestamp) const override
     {
         if (sens_index >= 1)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
 
         std::lock_guard<std::mutex> lock(m_sensorData->m_mutex);
         out = fakeTemperatureValue;
         timestamp = m_sensorData->simTime;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
-    bool getTemperatureSensorMeasure(size_t sens_index,
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getTemperatureSensorMeasure(size_t sens_index,
                                      yarp::sig::Vector& out,
                                      double& timestamp) const override
     {
         if (sens_index >= 1)
         {
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
 
         if (out.size() != YarpTemperatureChannelsNumber)
@@ -209,7 +226,7 @@ public:
         std::lock_guard<std::mutex> lock(m_sensorData->m_mutex);
         out[0] = fakeTemperatureValue;
         timestamp = m_sensorData->simTime;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
     // IForceTorqueData

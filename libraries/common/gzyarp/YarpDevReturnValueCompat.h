@@ -85,5 +85,33 @@
 
 #endif
 
+#if (YARP_VERSION_MAJOR > 4) || \
+    (YARP_VERSION_MAJOR == 4 && YARP_VERSION_MINOR > 0) || \
+    (YARP_VERSION_MAJOR == 4 && YARP_VERSION_MINOR == 0 && YARP_VERSION_PATCH >= 100)
+
+// Macro used to easily check if YARP is >= 4.1.0
+#define YARP_DEV_RETURN_VALUE_IS_GE_41
+
+// Macros for YARP 4.0 and 4.1 compatibility
+// The _CH41 suffix is used as this macro are used in the interface that migrated from bool
+// to yarp::dev::ReturnValue from YARP 4.0 to YARP 4.1 (e.g. MultipleAnalogSensors interfaces)
+#define YARP_DEV_RETURN_VALUE_TYPE_CH41 yarp::dev::ReturnValue
+#define YARP_DEV_RETURN_VALUE_OK_CH41 yarp::dev::ReturnValue(yarp::dev::ReturnValue::return_code::return_value_ok)
+#define YARP_DEV_RETURN_VALUE_ERROR_GENERIC_CH41 yarp::dev::ReturnValue(yarp::dev::ReturnValue::return_code::return_value_error_generic)
+#define YARP_DEV_RETURN_VALUE_ERROR_NOT_IMPLEMENTED_BY_DEVICE_CH41 yarp::dev::ReturnValue(yarp::dev::ReturnValue::return_code::return_value_error_not_implemented_by_device)
+#define YARP_DEV_RETURN_VALUE_ERROR_NOT_READY_CH41 yarp::dev::ReturnValue(yarp::dev::ReturnValue::return_code::return_value_error_not_ready)
+#define YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41 yarp::dev::ReturnValue(yarp::dev::ReturnValue::return_code::return_value_error_input_out_of_bounds)
+
+#else
+
+#define YARP_DEV_RETURN_VALUE_TYPE_CH41 bool
+#define YARP_DEV_RETURN_VALUE_OK_CH41 true
+#define YARP_DEV_RETURN_VALUE_ERROR_GENERIC_CH41 false
+#define YARP_DEV_RETURN_VALUE_ERROR_NOT_IMPLEMENTED_BY_DEVICE_CH41 false
+#define YARP_DEV_RETURN_VALUE_ERROR_NOT_READY_CH41 false
+#define YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41 false
+
+#endif
+
 
 #endif

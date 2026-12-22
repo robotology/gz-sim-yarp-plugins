@@ -75,6 +75,29 @@ YARP_DEV_RETURN_VALUE_TYPE_CH40 DepthCameraDriver::setRgbMirroring(bool /*mirror
     return YARP_DEV_RETURN_VALUE_ERROR_NOT_IMPLEMENTED_BY_DEVICE_CH40;
 }
 
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+YARP_DEV_RETURN_VALUE_TYPE_CH40 DepthCameraDriver::getRgbIntrinsicParam(yarp::sig::IntrinsicParams& intrinsic)
+{
+    if (!m_sensorData) {
+        yCError(GZDEPTH) << "getRgbIntrinsicParam: sensor data not available!";
+        return YARP_DEV_RETURN_VALUE_ERROR_NOT_READY_CH40;
+    }
+
+    // Since YARP 4.1 the rectification matrix is no longer part of the intrinsic parameters
+    intrinsic.physFocalLength = 0.0;
+    intrinsic.focalLengthX = m_sensorData->focalLengthX;
+    intrinsic.focalLengthY = m_sensorData->focalLengthY;
+    intrinsic.distortionModel.k1 = m_sensorData->m_distModel.k1;
+    intrinsic.distortionModel.k2 = m_sensorData->m_distModel.k2;
+    intrinsic.distortionModel.k3 = m_sensorData->m_distModel.k3;
+    intrinsic.distortionModel.t1 = m_sensorData->m_distModel.p1;
+    intrinsic.distortionModel.t2 = m_sensorData->m_distModel.p2;
+    intrinsic.principalPointX = m_sensorData->m_distModel.cx;
+    intrinsic.principalPointY = m_sensorData->m_distModel.cy;
+    intrinsic.distortionModel.type = yarp::sig::CameraDistortionType::YARP_PLUMB_BOB;
+    return YARP_DEV_RETURN_VALUE_OK_CH40;
+}
+#else
 YARP_DEV_RETURN_VALUE_TYPE_CH40 DepthCameraDriver::getRgbIntrinsicParam(yarp::os::Property& intrinsic)
 {
     if (!m_sensorData) {
@@ -97,6 +120,7 @@ YARP_DEV_RETURN_VALUE_TYPE_CH40 DepthCameraDriver::getRgbIntrinsicParam(yarp::os
     intrinsic.put("distortionModel", "plumb_bob");
     return YARP_DEV_RETURN_VALUE_OK_CH40;
 }
+#endif
 
 YARP_DEV_RETURN_VALUE_TYPE_CH40 DepthCameraDriver::getRgbImage(yarp::sig::FlexImage& rgbImage, yarp::os::Stamp* timeStamp)
 {
@@ -162,10 +186,17 @@ YARP_DEV_RETURN_VALUE_TYPE_CH40 DepthCameraDriver::setDepthFOV(double /*horizont
     return YARP_DEV_RETURN_VALUE_ERROR_NOT_IMPLEMENTED_BY_DEVICE_CH40;
 }
 
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+YARP_DEV_RETURN_VALUE_TYPE_CH40 DepthCameraDriver::getDepthIntrinsicParam(yarp::sig::IntrinsicParams& intrinsic)
+{
+    return getRgbIntrinsicParam(intrinsic);
+}
+#else
 YARP_DEV_RETURN_VALUE_TYPE_CH40 DepthCameraDriver::getDepthIntrinsicParam(yarp::os::Property& intrinsic)
 {
     return getRgbIntrinsicParam(intrinsic);
 }
+#endif
 
 #if defined(YARP_DEV_RETURN_VALUE_IS_GE_40)
 YARP_DEV_RETURN_VALUE_TYPE_CH40 DepthCameraDriver::getDepthAccuracy(double& accuracy)

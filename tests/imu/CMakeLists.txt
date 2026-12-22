@@ -9,6 +9,7 @@ target_link_libraries(ImuTest
         YARP::YARP_os
         YARP::YARP_init
         gz-sim-yarp-device-registry
+        gz-sim-yarp-commons
 )
 target_include_directories(ImuTest PRIVATE
   $<TARGET_PROPERTY:gz-sim-yarp-imu-system,INTERFACE_INCLUDE_DIRECTORIES>)

@@ -118,7 +118,15 @@ TEST_F(BaseStateFixture, CheckPositionSensors)
     ASSERT_TRUE(configured);
 
     // Test IPositionSensors interface
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    {
+        size_t nrOfSensors = 0;
+        ASSERT_TRUE(iPositionSensors->getNrOfPositionSensors(nrOfSensors));
+        ASSERT_EQ(nrOfSensors, 1);
+    }
+#else
     ASSERT_EQ(iPositionSensors->getNrOfPositionSensors(), 1);
+#endif
 
     std::string sensorName;
     ASSERT_TRUE(iPositionSensors->getPositionSensorName(0, sensorName));
@@ -151,7 +159,15 @@ TEST_F(BaseStateFixture, CheckOrientationSensors)
     ASSERT_TRUE(configured);
 
     // Test IOrientationSensors interface
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    {
+        size_t nrOfSensors = 0;
+        ASSERT_TRUE(iOrientationSensors->getNrOfOrientationSensors(nrOfSensors));
+        ASSERT_EQ(nrOfSensors, 1);
+    }
+#else
     ASSERT_EQ(iOrientationSensors->getNrOfOrientationSensors(), 1);
+#endif
 
     std::string sensorName;
     ASSERT_TRUE(iOrientationSensors->getOrientationSensorName(0, sensorName));
@@ -186,7 +202,15 @@ TEST_F(BaseStateFixture, CheckLinearVelocitySensors)
     ASSERT_TRUE(configured);
 
     // Test ILinearVelocitySensors interface
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    {
+        size_t nrOfSensors = 0;
+        ASSERT_TRUE(iLinearVelocitySensors->getNrOfLinearVelocitySensors(nrOfSensors));
+        ASSERT_EQ(nrOfSensors, 1);
+    }
+#else
     ASSERT_EQ(iLinearVelocitySensors->getNrOfLinearVelocitySensors(), 1);
+#endif
 
     std::string sensorName;
     ASSERT_TRUE(iLinearVelocitySensors->getLinearVelocitySensorName(0, sensorName));
@@ -221,7 +245,15 @@ TEST_F(BaseStateFixture, CheckThreeAxisGyroscopes)
     ASSERT_TRUE(configured);
 
     // Test IThreeAxisGyroscopes interface
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    {
+        size_t nrOfSensors = 0;
+        ASSERT_TRUE(iThreeAxisGyroscopes->getNrOfThreeAxisGyroscopes(nrOfSensors));
+        ASSERT_EQ(nrOfSensors, 1);
+    }
+#else
     ASSERT_EQ(iThreeAxisGyroscopes->getNrOfThreeAxisGyroscopes(), 1);
+#endif
 
     std::string sensorName;
     ASSERT_TRUE(iThreeAxisGyroscopes->getThreeAxisGyroscopeName(0, sensorName));
@@ -255,7 +287,15 @@ TEST_F(BaseStateFixture, CheckThreeAxisLinearAccelerometers)
     ASSERT_TRUE(configured);
 
     // Test IThreeAxisLinearAccelerometers interface
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    {
+        size_t nrOfSensors = 0;
+        ASSERT_TRUE(iThreeAxisLinearAccelerometers->getNrOfThreeAxisLinearAccelerometers(nrOfSensors));
+        ASSERT_EQ(nrOfSensors, 1);
+    }
+#else
     ASSERT_EQ(iThreeAxisLinearAccelerometers->getNrOfThreeAxisLinearAccelerometers(), 1);
+#endif
 
     std::string sensorName;
     ASSERT_TRUE(iThreeAxisLinearAccelerometers->getThreeAxisLinearAccelerometerName(0, sensorName));
@@ -287,7 +327,15 @@ TEST_F(BaseStateFixture, CheckThreeAxisAngularAccelerometers)
     ASSERT_TRUE(configured);
 
     // Test IThreeAxisAngularAccelerometers interface
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    {
+        size_t nrOfSensors = 0;
+        ASSERT_TRUE(iThreeAxisAngularAccelerometers->getNrOfThreeAxisAngularAccelerometers(nrOfSensors));
+        ASSERT_EQ(nrOfSensors, 1);
+    }
+#else
     ASSERT_EQ(iThreeAxisAngularAccelerometers->getNrOfThreeAxisAngularAccelerometers(), 1);
+#endif
 
     std::string sensorName;
     ASSERT_TRUE(

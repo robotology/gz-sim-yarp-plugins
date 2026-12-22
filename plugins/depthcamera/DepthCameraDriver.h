@@ -38,7 +38,11 @@ public:
     YARP_DEV_RETURN_VALUE_TYPE_CH40 setRgbFOV(double horizontalFov, double verticalFov) override;
     YARP_DEV_RETURN_VALUE_TYPE_CH40 getRgbMirroring(bool& mirror) override;
     YARP_DEV_RETURN_VALUE_TYPE_CH40 setRgbMirroring(bool mirror) override;
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    YARP_DEV_RETURN_VALUE_TYPE_CH40 getRgbIntrinsicParam(yarp::sig::IntrinsicParams& intrinsic) override;
+#else
     YARP_DEV_RETURN_VALUE_TYPE_CH40 getRgbIntrinsicParam(yarp::os::Property& intrinsic) override;
+#endif
     YARP_DEV_RETURN_VALUE_TYPE_CH40 getRgbImage(yarp::sig::FlexImage& rgbImage, yarp::os::Stamp* timeStamp = NULL) override;
 #if (YARP_VERSION_MAJOR > 3) || (YARP_VERSION_MAJOR == 3 && YARP_VERSION_MINOR > 12) || (YARP_VERSION_MAJOR == 3 && YARP_VERSION_MINOR == 12 && YARP_VERSION_PATCH >= 100)
     // New in YARP 4
@@ -51,7 +55,11 @@ public:
     YARP_DEV_RETURN_VALUE_TYPE_CH40 setDepthResolution(int width, int height) override;
     YARP_DEV_RETURN_VALUE_TYPE_CH40 getDepthFOV(double& horizontalFov, double& verticalFov) override;
     YARP_DEV_RETURN_VALUE_TYPE_CH40 setDepthFOV(double horizontalFov, double verticalFov) override;
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    YARP_DEV_RETURN_VALUE_TYPE_CH40 getDepthIntrinsicParam(yarp::sig::IntrinsicParams& intrinsic) override;
+#else
     YARP_DEV_RETURN_VALUE_TYPE_CH40 getDepthIntrinsicParam(yarp::os::Property& intrinsic) override;
+#endif
 #if (YARP_VERSION_MAJOR > 3) || (YARP_VERSION_MAJOR == 3 && YARP_VERSION_MINOR > 12) || (YARP_VERSION_MAJOR == 3 && YARP_VERSION_MINOR == 12 && YARP_VERSION_PATCH >= 100)
     YARP_DEV_RETURN_VALUE_TYPE_CH40 getDepthAccuracy(double& accuracy) override;
 #else

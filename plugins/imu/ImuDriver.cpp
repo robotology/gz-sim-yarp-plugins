@@ -1,4 +1,5 @@
 #include <DeviceRegistry.hh>
+#include <gzyarp/YarpDevReturnValueCompat.h>
 #include <ImuShared.hh>
 
 #include <cstddef>
@@ -78,27 +79,35 @@ public:
     }
 
     // THREE AXIS GYROSCOPES
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfThreeAxisGyroscopes(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfThreeAxisGyroscopes() const override
     {
         return 1;
     }
+#endif
 
     yarp::dev::MAS_status getThreeAxisGyroscopeStatus(size_t sens_index) const override
     {
         return genericGetStatus(sens_index);
     }
 
-    bool getThreeAxisGyroscopeName(size_t sens_index, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisGyroscopeName(size_t sens_index, std::string& name) const override
     {
         return genericGetSensorName(sens_index, name);
     }
 
-    bool getThreeAxisGyroscopeFrameName(size_t sens_index, std::string& frameName) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisGyroscopeFrameName(size_t sens_index, std::string& frameName) const override
     {
         return genericGetFrameName(sens_index, frameName);
     }
 
-    bool getThreeAxisGyroscopeMeasure(size_t sens_index,
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisGyroscopeMeasure(size_t sens_index,
                                       yarp::sig::Vector& out,
                                       double& timestamp) const override
     {
@@ -106,28 +115,36 @@ public:
     }
 
     // THREE AXIS LINEAR ACCELEROMETERS
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfThreeAxisLinearAccelerometers(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfThreeAxisLinearAccelerometers() const override
     {
         return 1;
     }
+#endif
 
     yarp::dev::MAS_status getThreeAxisLinearAccelerometerStatus(size_t sens_index) const override
     {
         return genericGetStatus(sens_index);
     }
 
-    bool getThreeAxisLinearAccelerometerName(size_t sens_index, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisLinearAccelerometerName(size_t sens_index, std::string& name) const override
     {
         return genericGetSensorName(sens_index, name);
     }
 
-    bool getThreeAxisLinearAccelerometerFrameName(size_t sens_index,
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisLinearAccelerometerFrameName(size_t sens_index,
                                                   std::string& frameName) const override
     {
         return genericGetFrameName(sens_index, frameName);
     }
 
-    bool getThreeAxisLinearAccelerometerMeasure(size_t sens_index,
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisLinearAccelerometerMeasure(size_t sens_index,
                                                 yarp::sig::Vector& out,
                                                 double& timestamp) const override
     {
@@ -135,27 +152,35 @@ public:
     }
 
     // ORIENTATION SENSORS
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfOrientationSensors(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfOrientationSensors() const override
     {
         return 1;
     }
+#endif
 
     yarp::dev::MAS_status getOrientationSensorStatus(size_t sens_index) const override
     {
         return genericGetStatus(sens_index);
     }
 
-    bool getOrientationSensorName(size_t sens_index, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getOrientationSensorName(size_t sens_index, std::string& name) const override
     {
         return genericGetSensorName(sens_index, name);
     }
 
-    bool getOrientationSensorFrameName(size_t sens_index, std::string& frameName) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getOrientationSensorFrameName(size_t sens_index, std::string& frameName) const override
     {
         return genericGetFrameName(sens_index, frameName);
     }
 
-    bool getOrientationSensorMeasureAsRollPitchYaw(size_t sens_index,
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getOrientationSensorMeasureAsRollPitchYaw(size_t sens_index,
                                                    yarp::sig::Vector& rpy,
                                                    double& timestamp) const override
     {
@@ -164,27 +189,35 @@ public:
 
     // THREE AXIS MAGNETOMETERS
 
+#if defined(YARP_DEV_RETURN_VALUE_IS_GE_41)
+    yarp::dev::ReturnValue getNrOfThreeAxisMagnetometers(size_t& num) const override
+    {
+        num = 1;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
+    }
+#else
     size_t getNrOfThreeAxisMagnetometers() const override
     {
         return 1;
     }
+#endif
 
     yarp::dev::MAS_status getThreeAxisMagnetometerStatus(size_t sens_index) const override
     {
         return genericGetStatus(sens_index);
     }
 
-    bool getThreeAxisMagnetometerName(size_t sens_index, std::string& name) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisMagnetometerName(size_t sens_index, std::string& name) const override
     {
         return genericGetSensorName(sens_index, name);
     }
 
-    bool getThreeAxisMagnetometerFrameName(size_t sens_index, std::string& frameName) const override
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisMagnetometerFrameName(size_t sens_index, std::string& frameName) const override
     {
         return genericGetFrameName(sens_index, frameName);
     }
 
-    bool getThreeAxisMagnetometerMeasure(size_t sens_index,
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 getThreeAxisMagnetometerMeasure(size_t sens_index,
                                          yarp::sig::Vector& out,
                                          double& timestamp) const override
     {
@@ -215,33 +248,33 @@ private:
         return yarp::dev::MAS_status::MAS_OK;
     }
 
-    bool genericGetSensorName(size_t sens_index, std::string& name) const
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 genericGetSensorName(size_t sens_index, std::string& name) const
     {
         if (sens_index != 0)
         {
             yError() << "IMUDriver: sens_index must be equal to 0, since there is  only one sensor "
                         "in consideration";
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
 
         name = m_sensorName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
-    bool genericGetFrameName(size_t sens_index, std::string& frameName) const
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 genericGetFrameName(size_t sens_index, std::string& frameName) const
     {
         if (sens_index != 0)
         {
             yError() << "IMUDriver: sens_index must be equal to 0, since there is  only one sensor "
                         "in consideration";
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
 
         frameName = m_frameName;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 
-    bool genericGetMeasure(size_t sens_index,
+    YARP_DEV_RETURN_VALUE_TYPE_CH41 genericGetMeasure(size_t sens_index,
                            yarp::sig::Vector& out,
                            double& timestamp,
                            size_t startIdx) const
@@ -251,7 +284,7 @@ private:
         {
             yError() << "IMUDriver: sens_index must be equal to 0, since there is  only one sensor "
                         "in consideration";
-            return false;
+            return YARP_DEV_RETURN_VALUE_ERROR_INPUT_OUT_OF_BOUNDS_CH41;
         }
 
         out.resize(3);
@@ -261,6 +294,6 @@ private:
         out[2] = m_sensorData->m_data[startIdx + 2];
 
         timestamp = m_sensorData->simTime;
-        return true;
+        return YARP_DEV_RETURN_VALUE_OK_CH41;
     }
 };
